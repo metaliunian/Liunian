@@ -32,6 +32,17 @@ Plain static files under `game/`, no build step, no network requests, no assets 
 - **Shot Lab 一投试炼**: eight called-shot drills with preset stones — draw to the button, guard the door, curl around a guard, take out the button stone, freeze, clear two, steal on the edge, last-stone steal — each marked with stars.
 - **Synthesized sound**: granite clack, brush swish, release rumble and a porcelain scoring chime, all WebAudio, no files. `M` mutes.
 
+## How the glaze mechanic works
+
+Every sliding stone lays a ribbon of glaze points on the ice (`game/src/physics.js`). When a stone moves, it samples the glaze within 22px and turns it into a friction multiplier:
+
+- **Your glaze is slick.** Each nearby point of your colour cuts friction (a swept point counts 1.6×), down to a floor of 0.80× — a stone riding its own trail carries measurably further.
+- **Their glaze is tacky.** Each nearby point of the opponent's colour adds friction, up to 1.22× — crossing their trail grabs the stone and kills its weight.
+- **Sweeping polishes.** Holding Space while your stone slides cuts its friction and straightens its curl, and the glaze it lays is marked swept, so the next stone on that line is slicker still.
+- **Kiln heat punishes greed.** Sweeping fills the HEAT meter; past 85 the surface melts, friction drops away and curl multiplies — the stone bends wildly and the shot is usually lost.
+
+So the trails are both art and information: a blue ribbon through the house is a road your next draw can ride, and a red ribbon across the door is a speed bump you have to throw through. The AI skip reads the same physics — it searches hundreds of simulated deliveries per shot — and `tests/physics.test.mjs` pins the rule (`node --test tests/physics.test.mjs`).
+
 ## Controls
 
 | Input | Action |

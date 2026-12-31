@@ -187,17 +187,31 @@ function drawGlaze(ctx, g) {
         if (!pen) { ctx.moveTo(p.x, p.y); pen = true; }
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = team === 0
-        ? (sweptPass ? "rgba(70,130,255,0.42)" : "rgba(36,86,200,0.21)")
-        : (sweptPass ? "rgba(255,110,80,0.42)" : "rgba(214,58,42,0.21)");
-      ctx.lineWidth = sweptPass ? 12 : 9;
-      ctx.stroke();
+      const passes = sweptPass
+        ? [[15, 0.16], [10, 0.34], [4, 0.55]]
+        : [[12, 0.10], [8, 0.20], [3, 0.32]];
+      for (const [width, alpha] of passes) {
+        ctx.strokeStyle = team === 0
+          ? `rgba(70,130,255,${alpha})`
+          : `rgba(255,110,80,${alpha})`;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
     }
   }
 }
 
 export function drawStone(ctx, s, highlight = false) {
   if (s.dead) return;
+  const speed = Math.hypot(s.vx || 0, s.vy || 0);
+  if (speed > 120) {
+    for (let i = 3; i >= 1; i--) {
+      ctx.beginPath();
+      ctx.arc(s.x - s.vx * 0.045 * i, s.y - s.vy * 0.045 * i, STONE_R - i * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220,232,255,${0.20 - i * 0.045})`;
+      ctx.fill();
+    }
+  }
   const team = TEAMS[s.team];
   ctx.save();
   ctx.translate(s.x, s.y);
@@ -237,20 +251,31 @@ function drawBrush(ctx, g) {
   ctx.fill();
   const scrub = Math.sin(g.time * 26) * 6;
 
-  // Teammate silhouette skating behind the brush, leaning into the sweep.
-  ctx.strokeStyle = "#173a8f";
-  ctx.lineCap = "round";
-  ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(-58, scrub - 34); ctx.lineTo(-46, scrub - 8); ctx.stroke();   // torso
-  ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(-46, scrub - 8); ctx.lineTo(-62, scrub + 20); ctx.stroke();   // back leg
-  ctx.beginPath(); ctx.moveTo(-46, scrub - 8); ctx.lineTo(-34, scrub + 22); ctx.stroke();   // front leg
-  ctx.beginPath(); ctx.arc(-62, scrub - 44, 9, 0, Math.PI * 2);                              // head
-  ctx.fillStyle = "#173a8f"; ctx.fill();
-  ctx.beginPath(); ctx.arc(-62, scrub - 47, 9, Math.PI, Math.PI * 2);                        // cap
+  // Teammate silhouette in team colours, leaning into the sweep:
+  // filled shapes (jacket, trousers, cap) so it reads at screenshot size.
+  const lean = scrub;
+  ctx.fillStyle = "#173a8f";
+  ctx.beginPath(); // back leg
+  ctx.moveTo(-48, lean - 6); ctx.lineTo(-66, lean + 24); ctx.lineTo(-58, lean + 27); ctx.lineTo(-42, lean + 2);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); // front leg
+  ctx.moveTo(-44, lean - 4); ctx.lineTo(-30, lean + 24); ctx.lineTo(-22, lean + 21); ctx.lineTo(-36, lean - 2);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#2456c8";
+  ctx.beginPath(); // jacket torso, leaning forward
+  ctx.moveTo(-64, lean - 38); ctx.lineTo(-52, lean - 42); ctx.lineTo(-40, lean - 8); ctx.lineTo(-52, lean - 2);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffffff"; // jacket stripe
+  ctx.beginPath();
+  ctx.moveTo(-60, lean - 30); ctx.lineTo(-50, lean - 33); ctx.lineTo(-44, lean - 14); ctx.lineTo(-53, lean - 11);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#2456c8"; ctx.lineCap = "round"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(-54, lean - 34); ctx.lineTo(-18, lean - 8); ctx.stroke(); // arms
+  ctx.beginPath(); ctx.arc(-63, lean - 49, 9.5, 0, Math.PI * 2); // head
+  ctx.fillStyle = "#e8b98d"; ctx.fill();
+  ctx.beginPath(); ctx.arc(-63, lean - 52, 9.5, Math.PI * 0.95, Math.PI * 2.05); // cap
   ctx.fillStyle = "#d63a2a"; ctx.fill();
-  ctx.strokeStyle = "#173a8f"; ctx.lineWidth = 5.5;
-  ctx.beginPath(); ctx.moveTo(-54, scrub - 28); ctx.lineTo(-16, scrub - 6); ctx.stroke();    // arms to handle
+  rr(ctx, -56, lean - 54, 12, 4, 2); ctx.fill(); // cap brim
 
   // Long handle down to a wide, flat brush head scrubbing the ice.
   ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 5;
@@ -273,7 +298,7 @@ function drawPrediction(ctx, g) {
   const pts = g.prediction.points;
   ctx.save();
   ctx.lineCap = "round";
-  for (const [color, width] of [["rgba(255,255,255,0.9)", 8], ["#173a8f", 4.6]]) {
+  for (const [color, width] of [["rgba(255,255,255,0.95)", 10], ["#f2b33d", 6], ["#173a8f", 3.4]]) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.setLineDash([0.1, 15]);
@@ -285,11 +310,47 @@ function drawPrediction(ctx, g) {
   const stop = g.prediction.stop;
   if (!stop.dead) {
     ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R, 0, Math.PI * 2);
-    ctx.strokeStyle = TEAMS[g.turnTeam].color; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = "#f2b33d"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R + 6, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(242,179,61,0.45)"; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.beginPath(); ctx.arc(stop.x, stop.y, 3.5, 0, Math.PI * 2);
     ctx.fillStyle = TEAMS[g.turnTeam].color; ctx.fill();
   }
   ctx.restore();
+  drawHouseMagnifier(ctx, g);
+}
+
+// Zoom inset of the house while aiming, so the target reads big.
+function drawHouseMagnifier(ctx, g) {
+  const cx = 1124, cy = 190, r = 68, scale = 0.54;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(13,20,51,0.88)"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#f2b33d"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = "#eef3ff"; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  const rings = [[SHEET.houseR, "#2456c8"], [SHEET.houseR * 0.66, "#ffffff"], [SHEET.houseR * 0.36, "#d63a2a"], [16, "#ffffff"]];
+  for (const [rad, color] of rings) {
+    ctx.beginPath(); ctx.arc(cx, cy, rad * scale, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+  }
+  for (const s of g.stones) {
+    if (s.dead) continue;
+    const x = cx + (s.x - SHEET.houseX) * scale;
+    const y = cy + (s.y - SHEET.centerY) * scale;
+    if (Math.hypot(x - cx, y - cy) > r + 10) continue;
+    ctx.beginPath(); ctx.arc(x, y, STONE_R * scale, 0, Math.PI * 2);
+    ctx.fillStyle = "#aab3c2"; ctx.fill();
+    ctx.lineWidth = 3.4; ctx.strokeStyle = TEAMS[s.team].color; ctx.stroke();
+  }
+  if (g.prediction && !g.prediction.stop.dead) {
+    const x = cx + (g.prediction.stop.x - SHEET.houseX) * scale;
+    const y = cy + (g.prediction.stop.y - SHEET.centerY) * scale;
+    ctx.beginPath(); ctx.arc(x, y, STONE_R * scale, 0, Math.PI * 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = "#f2b33d"; ctx.stroke();
+  }
+  ctx.restore();
+  text(ctx, "HOUSE", cx, cy + r + 18, 14, "#f2b33d", "center", 900);
 }
 
 function drawParticles(ctx, g) {
@@ -309,7 +370,7 @@ function drawHud(ctx, g) {
 
   // End, hammer and score — always on screen, big enough to read small.
   const centre = g.mode === "lab"
-    ? `试炼 ${g.labIndex + 1}/${LAB_DRILLS.length} · ${LAB_DRILLS[g.labIndex].name}`
+    ? `SHOT LAB ${g.labIndex + 1}/${LAB_DRILLS.length} · ${LAB_DRILLS[g.labIndex].en}`
     : `第 ${g.end} 局 END ${g.end}/${g.totalEnds}`;
   text(ctx, centre, W / 2, 28, 25, "#ffffff", "center", 900);
   const hammerTeam = TEAMS[g.hammer];
@@ -386,29 +447,60 @@ function drawBottom(ctx, g, buttons) {
   text(ctx, "瞄准鼠标 · 按住蓄力松开掷壶 · 滑行按住空格刷冰 · M 静音", W - 40, 698, 14, "#8fa0cc", "right", 600);
 }
 
+function drawModeCard(ctx, buttons, x, y, w, h, title, sub, action, primary, icon) {
+  rr(ctx, x, y, w, h, 16);
+  ctx.fillStyle = primary ? "#2456c8" : "rgba(240,244,255,0.96)";
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = primary ? "#9db9ff" : "#2456c8";
+  ctx.stroke();
+  // Little mode icon: stone, two stones, or target rings.
+  const ix = x + 44, iy = y + h / 2;
+  if (icon === "ai") {
+    ctx.beginPath(); ctx.arc(ix, iy, 19, 0, Math.PI * 2);
+    ctx.fillStyle = "#aab3c2"; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = "#d63a2a"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ix, iy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#f2b33d"; ctx.fill();
+  } else if (icon === "2p") {
+    for (const [dx, color] of [[-11, "#2456c8"], [13, "#d63a2a"]]) {
+      ctx.beginPath(); ctx.arc(ix + dx, iy, 15, 0, Math.PI * 2);
+      ctx.fillStyle = "#aab3c2"; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = color; ctx.stroke();
+    }
+  } else {
+    for (const [rad, color] of [[20, "#2456c8"], [13, "#ffffff"], [7, "#d63a2a"]]) {
+      ctx.beginPath(); ctx.arc(ix, iy, rad, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+  }
+  text(ctx, title, x + 82, y + h / 2 - 13, 23, primary ? "#ffffff" : "#173a8f", "left", 900);
+  text(ctx, sub, x + 82, y + h / 2 + 17, 15.5, primary ? "#c8d8ff" : "#5a6a96", "left", 700);
+  buttons.push({ x, y, w, h, action });
+}
+
 function drawMenu(ctx, g, buttons) {
   ctx.fillStyle = "rgba(10,16,44,0.62)";
   ctx.fillRect(0, 0, W, H);
-  const x = 290, y = 118, w = 700, h = 492;
+  const x = 270, y = 104, w = 740, h = 512;
   rr(ctx, x, y, w, h, 24);
   ctx.fillStyle = "rgba(244,247,255,0.97)"; ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = "#2456c8"; ctx.stroke();
-  text(ctx, "GLAZE HOUSE 青花窑", W / 2, y + 46, 40, "#173a8f", "center", 900);
-  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", W / 2, y + 78, 19, "#b03024", "center", 800);
-  text(ctx, "冰壶滑过之处，留下一道釉光：自己的釉面顺滑，对手的釉面粘涩。", W / 2, y + 106, 19, "#33406b", "center", 700);
-  text(ctx, "刷冰让釉面更亮更滑，但窑火过旺会熔冰，壶会失控大弯。", W / 2, y + 132, 19, "#33406b", "center", 700);
-  drawButton(ctx, buttons, x + 70, y + 156, 260, 56, "对战 AI 队长", "mode:ai", true, 22);
-  drawButton(ctx, buttons, x + 370, y + 156, 260, 56, "双人同屏", "mode:2p", false, 22);
-  drawButton(ctx, buttons, x + 70, y + 228, 260, 56, "一投试炼 SHOT LAB", "mode:lab", false, 20);
-  drawButton(ctx, buttons, x + 370, y + 228, 260, 56, `局数 ${g.menuEnds} 局 (点击切换)`, "ends", false, 20);
+  text(ctx, "GLAZE HOUSE", W / 2, y + 48, 46, "#173a8f", "center", 900);
+  text(ctx, "青 花 窑 · CURLING ON PORCELAIN", W / 2, y + 84, 17, "#7a86ad", "center", 800);
+  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", W / 2, y + 116, 21, "#b03024", "center", 900);
+  text(ctx, "Sweep to polish your glaze — but kiln heat melts the ice. 刷冰更滑，窑火过旺会熔冰。", W / 2, y + 144, 16.5, "#33406b", "center", 700);
+  drawModeCard(ctx, buttons, x + 56, y + 172, 300, 84, "VS AI SKIP", "对战 AI 队长 · full match", "mode:ai", true, "ai");
+  drawModeCard(ctx, buttons, x + 384, y + 172, 300, 84, "2 PLAYERS", "双人同屏 · same screen", "mode:2p", false, "2p");
+  drawModeCard(ctx, buttons, x + 56, y + 272, 300, 84, "SHOT LAB", "一投试炼 · 8 drills, 3 stars", "mode:lab", false, "lab");
+  drawModeCard(ctx, buttons, x + 384, y + 272, 300, 84, `${g.menuEnds} ENDS`, "局数 · tap to switch 4 / 8", "ends", false, "lab");
   const lines = [
-    "鼠标瞄准（虚线是预测弧线）· 按住鼠标/空格蓄力，松开掷壶",
-    "Q / E 切换旋转方向 · 1-4 喊出这一投：进营 / 护卫 / 击打 / 贴壶",
-    "壶滑行时按住空格刷冰：滑得更远、弯得更少，看住窑火条",
-    "规则：交替掷壶，后手最后投；护卫区前四投受保护；没过前卫线作废",
-    "每局只有离圆心最近的一方得分，得几只壶算几分；平局加赛一局",
+    "Aim with the mouse · hold to charge, release to deliver",
+    "Q / E curl · 1–4 call the shot: DRAW · GUARD · TAKEOUT · FREEZE",
+    "Hold Space to sweep · closest stone scores · hammer throws last",
   ];
-  lines.forEach((line, i) => text(ctx, line, W / 2, y + 326 + i * 32, 17.5, "#33406b", "center", 600));
+  lines.forEach((line, i) => text(ctx, line, W / 2, y + 398 + i * 34, 18, "#33406b", "center", 700));
+  text(ctx, "鼠标瞄准 · 按住蓄力松开掷壶 · 滑行按住空格刷冰", W / 2, y + 398 + 3 * 34, 15, "#7a86ad", "center", 600);
 }
 
 function drawScorePanel(ctx, g, buttons) {
@@ -441,10 +533,11 @@ function drawLabPanel(ctx, g, buttons) {
   const drill = LAB_DRILLS[g.labIndex];
   rr(ctx, 40, 158, 430, 104, 16);
   ctx.fillStyle = "rgba(23,58,143,0.92)"; ctx.fill();
-  text(ctx, `试炼 ${g.labIndex + 1} · ${drill.name}`, 62, 186, 23, "#ffffff", "left", 900);
-  text(ctx, drill.brief, 62, 220, 18, "#dbe6ff", "left", 600);
-  const stars = g.labStars.map((s) => "★".repeat(s) + "☆".repeat(3 - s)).join("  ");
-  text(ctx, stars || "☆☆☆", 62, 246, 17, "#f2b33d", "left", 800);
+  text(ctx, `SHOT LAB ${g.labIndex + 1} · ${drill.en}`, 62, 184, 22, "#ffffff", "left", 900);
+  text(ctx, drill.briefEn, 62, 212, 17.5, "#ffe1a0", "left", 700);
+  text(ctx, `${drill.name} · ${drill.brief}`, 62, 236, 15, "#aebadd", "left", 600);
+  const starTotal = g.labStars.reduce((a, b) => a + b, 0);
+  text(ctx, `★ ${starTotal}/${LAB_DRILLS.length * 3}`, 452, 184, 17, "#f2b33d", "right", 900);
   if (g.phase === "labDone") {
     drawButton(ctx, buttons, 500, 172, 150, 50, "重试 R", "labRetry", false, 20);
     if (g.labIndex < LAB_DRILLS.length - 1) {

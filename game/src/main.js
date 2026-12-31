@@ -16,7 +16,7 @@ import { playClack, playSweep, playRelease, playChime, setMuted, isMuted } from 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-const CALLED_NAMES = { draw: "进营 DRAW", guard: "护卫 GUARD", takeout: "击打 TAKEOUT", freeze: "贴壶 FREEZE" };
+const CALLED_NAMES = { draw: "DRAW 进营", guard: "GUARD 护卫", takeout: "TAKEOUT 击打", freeze: "FREEZE 贴壶" };
 
 const g = {
   mode: "ai", phase: "menu", menuEnds: 4, totalEnds: 4,
@@ -543,8 +543,25 @@ function showcase(name) {
     g.stones.push(midBlue, midRed);
     addTrail(0, SHEET.hackX, SHEET.centerY, 430, 478, 706, 448, 0.7);
     addTrail(1, SHEET.hackX, SHEET.centerY, 420, 238, 648, 258, 0.7);
+    // Collision moment at the house edge: blue has just clipped red,
+    // ice chips still in the air, red sliding away with motion ghosts.
+    const hitBlue = makeStone(0, 926, 272);
+    const hitRed = makeStone(1, 960, 250);
+    hitRed.vx = 150; hitRed.vy = -70; hitRed.moving = true;
+    g.stones.push(hitBlue, hitRed);
+    addTrail(0, SHEET.hackX, SHEET.centerY, 560, 238, 926, 272, 0.35);
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2 + (i % 5) * 0.35;
+      const d = 16 + (i % 7) * 9;
+      g.particles.push({
+        x: 943 + Math.cos(a) * d, y: 261 + Math.sin(a) * d * 0.7,
+        vx: Math.cos(a) * 60, vy: Math.sin(a) * 40,
+        r: 2.2 + (i % 4), life: 1,
+        color: i % 3 ? "#ffffff" : "#f2b33d",
+      });
+    }
     g.brush = { visible: true, x: 846, y: 322, angle: 0.1 };
-    setMessage("刷冰！窑火正旺", "自己的釉面顺滑，借力弯进大本营");
+    setMessage("SWEEP! Kiln heat rising", "Ride your own slick glaze home");
   } else if (name === "aim") {
     g.phase = "aim";
     g.end = 2; g.score = [2, 2]; g.hammer = 1; g.thrown = [3, 3];
@@ -553,7 +570,7 @@ function showcase(name) {
     g.aimStone = makeStone(0, SHEET.hackX, SHEET.centerY);
     g.stones.push(g.aimStone);
     g.prediction = predictPath(SHEET.hackX, SHEET.centerY, g.aimAngle, powerToSpeed(g.power01), g.curl, g.ice, g.glaze, 0);
-    setMessage("喊投：击打 TAKEOUT", "虚线是预测弧线 · 按住蓄力，松开掷壶");
+    setMessage("Called: TAKEOUT 击打", "Hold to charge, release to deliver");
   } else if (name === "score") {
     g.phase = "end";
     g.end = 2; g.score = [4, 1]; g.hammer = 0; g.thrown = [6, 6];
@@ -572,7 +589,7 @@ function showcase(name) {
     g.aimStone = makeStone(0, SHEET.hackX, SHEET.centerY);
     g.stones.push(g.aimStone);
     g.prediction = predictPath(SHEET.hackX, SHEET.centerY, g.aimAngle, powerToSpeed(g.power01), g.curl, g.ice, g.glaze, 0);
-    setMessage("试炼：贴壶粘住", "轻轻贴住营里的朱砂壶，不要把它撞远");
+    setMessage("FREEZE TO THE RED", "Don't knock it away · 别撞远");
   }
 }
 
