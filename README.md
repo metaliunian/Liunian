@@ -1,6 +1,8 @@
 # GLAZE HOUSE 青花窑
 
-**Curling on a blue-and-white porcelain sheet, where every stone lays a ribbon of glaze — your own glaze is slick, your opponent's is tacky, and sweeping polishes it brighter until kiln heat melts the ice.**
+**Your glaze trail speeds you up. Theirs drags you down.**
+
+Curling on a blue-and-white porcelain sheet, where every stone lays a ribbon of glaze — your own glaze is slick, your opponent's is tacky, and sweeping polishes it brighter until kiln heat melts the ice.
 
 冰壶滑过之处留下一道釉光：自己的釉面顺滑、借力更远，对手的釉面粘涩、会把壶拖住。刷冰让釉面更亮更滑，但窑火过旺会熔冰，壶会失控大弯。每一道留在冰上的轨迹，都是下一投要读的信息。
 

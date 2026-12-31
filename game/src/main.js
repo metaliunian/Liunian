@@ -1,4 +1,5 @@
-// GLAZE HOUSE 青花窑 — match flow, input, rules and shot judging.
+// GLAZE HOUSE 青花窑 — your glaze trail speeds you up, theirs drags you down.
+// Match flow, input, rules and shot judging.
 // You are Blue Glaze against the Vermilion AI skip (or a friend on the
 // same screen), over 4 or 8 ends, six stones a side, hammer to the
 // team that did not score. Or take the eight Shot Lab drills.
@@ -531,12 +532,18 @@ function showcase(name) {
     g.phase = "slide";
     g.end = 3; g.score = [3, 2]; g.hammer = 0; g.thrown = [4, 3];
     g.called = "draw"; g.heat = 62; g.sweeping = true; g.turnTeam = 0;
-    const active = makeStone(0, 806, 318);
+    const active = makeStone(0, 782, 332);
     active.vx = 210; active.vy = 26; active.moving = true;
     g.stones.push(active);
     g.active = active;
-    addTrail(0, SHEET.hackX, SHEET.centerY, 470, 268, 806, 318, 0.45);
-    g.brush = { visible: true, x: 848, y: 324, angle: 0.12 };
+    addTrail(0, SHEET.hackX, SHEET.centerY, 470, 276, 782, 332, 0.45);
+    // Extra stones mid-sheet so the cover frame reads full, end to end.
+    const midBlue = makeStone(0, 706, 448);
+    const midRed = makeStone(1, 648, 258);
+    g.stones.push(midBlue, midRed);
+    addTrail(0, SHEET.hackX, SHEET.centerY, 430, 478, 706, 448, 0.7);
+    addTrail(1, SHEET.hackX, SHEET.centerY, 420, 238, 648, 258, 0.7);
+    g.brush = { visible: true, x: 846, y: 322, angle: 0.1 };
     setMessage("刷冰！窑火正旺", "自己的釉面顺滑，借力弯进大本营");
   } else if (name === "aim") {
     g.phase = "aim";

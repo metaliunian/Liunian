@@ -188,9 +188,9 @@ function drawGlaze(ctx, g) {
         else ctx.lineTo(p.x, p.y);
       }
       ctx.strokeStyle = team === 0
-        ? (sweptPass ? "rgba(70,130,255,0.55)" : "rgba(36,86,200,0.30)")
-        : (sweptPass ? "rgba(255,110,80,0.55)" : "rgba(214,58,42,0.30)");
-      ctx.lineWidth = sweptPass ? 17 : 13;
+        ? (sweptPass ? "rgba(70,130,255,0.42)" : "rgba(36,86,200,0.21)")
+        : (sweptPass ? "rgba(255,110,80,0.42)" : "rgba(214,58,42,0.21)");
+      ctx.lineWidth = sweptPass ? 12 : 9;
       ctx.stroke();
     }
   }
@@ -232,21 +232,40 @@ function drawBrush(ctx, g) {
   ctx.translate(x, y);
   ctx.rotate(angle);
   // Swept shine in front of the stone.
-  ctx.beginPath(); ctx.ellipse(10, 0, 34, 21, 0, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.ellipse(12, 0, 36, 22, 0, 0, Math.PI * 2);
   ctx.fillStyle = g.heat > 85 ? "rgba(255,150,70,0.38)" : "rgba(255,255,255,0.42)";
   ctx.fill();
-  // Handle angling back toward the sweeper, head scrubbing side to side.
-  const scrub = Math.sin(g.time * 26) * 7;
-  ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 6; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-6, scrub); ctx.lineTo(-78, scrub - 46); ctx.stroke();
-  rr(ctx, -8, scrub - 22, 17, 44, 6);
+  const scrub = Math.sin(g.time * 26) * 6;
+
+  // Teammate silhouette skating behind the brush, leaning into the sweep.
+  ctx.strokeStyle = "#173a8f";
+  ctx.lineCap = "round";
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(-58, scrub - 34); ctx.lineTo(-46, scrub - 8); ctx.stroke();   // torso
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-46, scrub - 8); ctx.lineTo(-62, scrub + 20); ctx.stroke();   // back leg
+  ctx.beginPath(); ctx.moveTo(-46, scrub - 8); ctx.lineTo(-34, scrub + 22); ctx.stroke();   // front leg
+  ctx.beginPath(); ctx.arc(-62, scrub - 44, 9, 0, Math.PI * 2);                              // head
+  ctx.fillStyle = "#173a8f"; ctx.fill();
+  ctx.beginPath(); ctx.arc(-62, scrub - 47, 9, Math.PI, Math.PI * 2);                        // cap
+  ctx.fillStyle = "#d63a2a"; ctx.fill();
+  ctx.strokeStyle = "#173a8f"; ctx.lineWidth = 5.5;
+  ctx.beginPath(); ctx.moveTo(-54, scrub - 28); ctx.lineTo(-16, scrub - 6); ctx.stroke();    // arms to handle
+
+  // Long handle down to a wide, flat brush head scrubbing the ice.
+  ctx.strokeStyle = "#7a4a21"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-52, scrub - 30); ctx.lineTo(-2, scrub); ctx.stroke();
+  rr(ctx, -6, scrub - 26, 15, 52, 6);
   ctx.fillStyle = "#2456c8"; ctx.fill();
-  ctx.strokeStyle = "#f2b33d"; ctx.lineWidth = 3;
-  for (let i = -16; i <= 16; i += 8) {
-    ctx.beginPath(); ctx.moveTo(6, scrub + i); ctx.lineTo(16, scrub + i + 3); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#173a8f"; ctx.stroke();
+  rr(ctx, -6, scrub - 26, 15, 10, 5);
+  ctx.fillStyle = "#f2b33d"; ctx.fill();
+  ctx.strokeStyle = "#e8dcc0"; ctx.lineWidth = 2.6;
+  for (let i = -22; i <= 22; i += 5.5) {
+    ctx.beginPath(); ctx.moveTo(8, scrub + i); ctx.lineTo(17, scrub + i + 2); ctx.stroke();
   }
   ctx.restore();
-  if (g.sweeping) text(ctx, "刷冰 SWEEP!", x, y - 52, 21, "#173a8f", "center", 900);
+  if (g.sweeping) text(ctx, "刷冰 SWEEP!", x - 6, y - 66, 21, "#173a8f", "center", 900);
 }
 
 function drawPrediction(ctx, g) {
@@ -285,7 +304,8 @@ function drawParticles(ctx, g) {
 function drawHud(ctx, g) {
   // Title block.
   text(ctx, "GLAZE HOUSE", 40, 30, 30, "#ffffff", "left", 900);
-  text(ctx, "青花窑 · 冰壶", 42, 62, 19, "#f2b33d", "left", 800);
+  text(ctx, "青花窑 · 冰壶", 42, 60, 19, "#f2b33d", "left", 800);
+  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", 42, 82, 13.5, "#aebadd", "left", 600);
 
   // End, hammer and score — always on screen, big enough to read small.
   const centre = g.mode === "lab"
@@ -373,9 +393,10 @@ function drawMenu(ctx, g, buttons) {
   rr(ctx, x, y, w, h, 24);
   ctx.fillStyle = "rgba(244,247,255,0.97)"; ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = "#2456c8"; ctx.stroke();
-  text(ctx, "GLAZE HOUSE 青花窑", W / 2, y + 52, 40, "#173a8f", "center", 900);
-  text(ctx, "冰壶滑过之处，留下一道釉光：自己的釉面顺滑，对手的釉面粘涩。", W / 2, y + 96, 19, "#33406b", "center", 700);
-  text(ctx, "刷冰让釉面更亮更滑，但窑火过旺会熔冰，壶会失控大弯。", W / 2, y + 124, 19, "#33406b", "center", 700);
+  text(ctx, "GLAZE HOUSE 青花窑", W / 2, y + 46, 40, "#173a8f", "center", 900);
+  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", W / 2, y + 78, 19, "#b03024", "center", 800);
+  text(ctx, "冰壶滑过之处，留下一道釉光：自己的釉面顺滑，对手的釉面粘涩。", W / 2, y + 106, 19, "#33406b", "center", 700);
+  text(ctx, "刷冰让釉面更亮更滑，但窑火过旺会熔冰，壶会失控大弯。", W / 2, y + 132, 19, "#33406b", "center", 700);
   drawButton(ctx, buttons, x + 70, y + 156, 260, 56, "对战 AI 队长", "mode:ai", true, 22);
   drawButton(ctx, buttons, x + 370, y + 156, 260, 56, "双人同屏", "mode:2p", false, 22);
   drawButton(ctx, buttons, x + 70, y + 228, 260, 56, "一投试炼 SHOT LAB", "mode:lab", false, 20);
