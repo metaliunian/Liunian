@@ -1,5 +1,9 @@
 # GLAZE HOUSE 青花窑
 
+[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/metaliunian/Liunian/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/metaliunian/Liunian/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+
 **Your glaze trail speeds you up. Theirs drags you down.**
 
 Curling on a blue-and-white porcelain sheet, where every stone lays a ribbon of glaze — your own glaze is slick, your opponent's is tacky, and sweeping polishes it brighter until kiln heat melts the ice.
