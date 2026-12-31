@@ -1,0 +1,33 @@
+/* GLAZE HOUSE — porcelain kiln frame around the canvas sheet */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #101736; }
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+#stage { width: min(1280px, 100vw); }
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #16204a;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#fallback {
+  margin: 0;
+  padding: 6px 10px;
+  color: #aebadd;
+  font-size: 13px;
+  text-align: center;
+  background: #101736;
+}
+@media (min-width: 701px) {
+  #fallback { display: none; }
+}
