@@ -12,6 +12,12 @@ Curling on a blue-and-white porcelain sheet, where every stone lays a ribbon of 
 
 ![GLAZE HOUSE cover](screenshots/1-cover.jpg)
 
+- **Modes**: VS AI SKIP (full match) · 2 PLAYERS same screen · SHOT LAB (8 drills, 3-star marks) · 4 or 8 ends
+- **Real rules**: hammer, hog line, free guard zone protection, closest-stone scoring, extra end on a tie
+- **Signature glaze physics**: your trail is slick, theirs is tacky; sweeping polishes, kiln heat melts
+- **AI skip**: searches hundreds of simulated deliveries per shot and calls its shot
+- **Called shots**: DRAW / GUARD / TAKEOUT / FREEZE (keys 1–4), marked out of three stars
+
 ## Play
 
 ```sh

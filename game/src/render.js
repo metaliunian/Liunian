@@ -38,9 +38,9 @@ export function drawButton(ctx, buttons, x, y, w, h, label, action, primary = fa
 
 function drawBackground(ctx) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#1b2657");
+  grad.addColorStop(0, "#16204e");
   grad.addColorStop(0.55, "#141d45");
-  grad.addColorStop(1, "#0d1433");
+  grad.addColorStop(1, "#080e28");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
   // Kiln sparks drifting in the dark room around the sheet.
@@ -128,8 +128,8 @@ function drawSheet(ctx, g) {
   line(SHEET.farHogX, "rgba(214,58,42,0.75)", 6);
   line(houseX, "rgba(36,86,200,0.5)", 3);
   line(SHEET.backX, "rgba(36,86,200,0.55)", 4);
-  text(ctx, "前卫线 HOG", SHEET.farHogX, top + 30, 15, "#b03024", "center", 800);
-  text(ctx, "护卫区 GUARD ZONE", (SHEET.farHogX + houseX - houseR) / 2, bottom - 30, 15, "rgba(23,58,143,0.75)", "center", 800);
+  text(ctx, "HOG LINE", SHEET.farHogX, top + 30, 15, "#b03024", "center", 800);
+  text(ctx, "GUARD ZONE", (SHEET.farHogX + houseX - houseR) / 2, bottom - 30, 15, "rgba(23,58,143,0.75)", "center", 800);
 
   // The house: cobalt, porcelain white, vermilion, gold button.
   const rings = [
@@ -151,12 +151,12 @@ function drawSheet(ctx, g) {
   }
   ctx.beginPath(); ctx.arc(houseX, centerY, 4, 0, Math.PI * 2);
   ctx.fillStyle = "#173a8f"; ctx.fill();
-  text(ctx, "大本营 THE HOUSE", houseX, top + 30, 16, "#173a8f", "center", 900);
+  text(ctx, "THE HOUSE", houseX, top + 30, 16, "#173a8f", "center", 900);
 
   // Hack marks at the delivery end.
   ctx.fillStyle = "#173a8f";
   rr(ctx, SHEET.hackX - 26, centerY - 30, 12, 60, 5); ctx.fill();
-  text(ctx, "出发 HACK", SHEET.hackX, bottom - 30, 15, "rgba(23,58,143,0.75)", "center", 800);
+  text(ctx, "HACK", SHEET.hackX, bottom - 30, 15, "rgba(23,58,143,0.75)", "center", 800);
 
   // Red seal stamp, like a potter's mark on finished ware.
   ctx.save();
@@ -172,7 +172,7 @@ function drawSheet(ctx, g) {
   // Ice condition tag on the sheet corner.
   rr(ctx, left + 14, top + 14, 196, 34, 9);
   ctx.fillStyle = "rgba(23,58,143,0.88)"; ctx.fill();
-  text(ctx, `冰面 ${g.ice.name}`, left + 112, top + 32, 16, "#ffffff", "center", 800);
+  text(ctx, `ICE · ${g.ice.name}`, left + 112, top + 32, 16, "#ffffff", "center", 800);
 }
 
 function drawGlaze(ctx, g) {
@@ -188,8 +188,8 @@ function drawGlaze(ctx, g) {
         else ctx.lineTo(p.x, p.y);
       }
       const passes = sweptPass
-        ? [[15, 0.16], [10, 0.34], [4, 0.55]]
-        : [[12, 0.10], [8, 0.20], [3, 0.32]];
+        ? [[16, 0.20], [11, 0.42], [4.5, 0.68]]
+        : [[13, 0.14], [9, 0.28], [3.5, 0.44]];
       for (const [width, alpha] of passes) {
         ctx.strokeStyle = team === 0
           ? `rgba(70,130,255,${alpha})`
@@ -290,7 +290,7 @@ function drawBrush(ctx, g) {
     ctx.beginPath(); ctx.moveTo(8, scrub + i); ctx.lineTo(17, scrub + i + 2); ctx.stroke();
   }
   ctx.restore();
-  if (g.sweeping) text(ctx, "刷冰 SWEEP!", x - 6, y - 66, 21, "#173a8f", "center", 900);
+  if (g.sweeping) text(ctx, "SWEEP!", x - 6, y - 66, 21, "#173a8f", "center", 900);
 }
 
 function drawPrediction(ctx, g) {
@@ -364,15 +364,15 @@ function drawParticles(ctx, g) {
 
 function drawHud(ctx, g) {
   // Title block.
-  text(ctx, "GLAZE HOUSE", 40, 30, 30, "#ffffff", "left", 900);
+  text(ctx, "GLAZE HOUSE", 40, 28, 35, "#ffffff", "left", 900);
   text(ctx, "青花窑 · 冰壶", 42, 60, 19, "#f2b33d", "left", 800);
-  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", 42, 82, 13.5, "#aebadd", "left", 600);
+  text(ctx, "Your glaze trail speeds you up. Theirs drags you down.", 42, 83, 15.5, "#ffe1a0", "left", 800);
 
   // End, hammer and score — always on screen, big enough to read small.
   const centre = g.mode === "lab"
     ? `SHOT LAB ${g.labIndex + 1}/${LAB_DRILLS.length} · ${LAB_DRILLS[g.labIndex].en}`
-    : `第 ${g.end} 局 END ${g.end}/${g.totalEnds}`;
-  text(ctx, centre, W / 2, 28, 25, "#ffffff", "center", 900);
+    : `END ${g.end} / ${g.totalEnds}`;
+  text(ctx, centre, W / 2, 28, 28, "#ffffff", "center", 900);
   const hammerTeam = TEAMS[g.hammer];
   rr(ctx, W / 2 - 192, 46, 384, 36, 10);
   ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill();
@@ -384,7 +384,7 @@ function drawHud(ctx, g) {
   ctx.beginPath(); ctx.moveTo(-11, 8); ctx.lineTo(7, -6); ctx.stroke();
   ctx.fillStyle = "#e8eeff"; rr(ctx, 2, -13, 17, 10, 3); ctx.fill();
   ctx.restore();
-  text(ctx, `后手 HAMMER · ${hammerTeam.name} ${hammerTeam.latin}`, W / 2 + 22, 65, 18.5, "#ffffff", "center", 800);
+  text(ctx, `HAMMER · ${hammerTeam.latin} ${hammerTeam.name}`, W / 2 + 22, 65, 18.5, "#ffffff", "center", 800);
 
   // Score, top right, with stones still to throw under each team.
   const sx = W - 40;
@@ -399,7 +399,7 @@ function drawHud(ctx, g) {
       ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.stroke();
     }
   }
-  text(ctx, "余壶", sx - 300, 64, 15, "#aebadd", "right", 700);
+  text(ctx, "STONES", sx - 300, 64, 15, "#aebadd", "right", 700);
 }
 
 function drawBottom(ctx, g, buttons) {
@@ -416,26 +416,26 @@ function drawBottom(ctx, g, buttons) {
     text(ctx, `${shot.key} ${shot.name}`, x + w / 2, y + h / 2 + 1, 17, active ? "#3a2a05" : "#e8eeff", "center", 800);
     buttons.push({ x, y, w, h, action: `call:${shot.id}` });
   });
-  text(ctx, `旋转 CURL ${g.curl > 0 ? "顺时针 ↻" : "逆时针 ↺"} (Q/E)`, 40, 692, 17, "#c8d4f2", "left", 700);
+  text(ctx, `CURL ${g.curl > 0 ? "clockwise ↻" : "counter ↺"} (Q/E)`, 40, 692, 17, "#c8d4f2", "left", 700);
 
   // Power meter with named weight zones, and the kiln-heat meter.
   const mx = 652, mw = 258;
-  text(ctx, "力量 POWER", mx, 634, 15, "#aebadd", "left", 800);
+  text(ctx, "POWER", mx, 634, 15, "#aebadd", "left", 800);
   rr(ctx, mx, 646, mw, 20, 9);
   ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.fill();
-  const zones = [[0.08, 0.24, "#7fa6ff", "护卫"], [0.24, 0.42, "#57c98a", "进营"], [0.42, 1, "#ff7a5c", "击打"]];
+  const zones = [[0.08, 0.24, "#7fa6ff", "GUARD"], [0.24, 0.42, "#57c98a", "DRAW"], [0.42, 1, "#ff7a5c", "HIT"]];
   for (const [a, b, color, label] of zones) {
     ctx.fillStyle = color;
     ctx.globalAlpha = 0.5;
     ctx.fillRect(mx + a * mw, 648, (b - a) * mw, 16);
     ctx.globalAlpha = 1;
-    text(ctx, label, mx + ((a + b) / 2) * mw, 680, 14, "#c8d4f2", "center", 700);
+    text(ctx, label, mx + ((a + b) / 2) * mw, 680, 12, "#c8d4f2", "center", 800);
   }
   if (g.phase === "aim" || g.phase === "charge") {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(mx + clamp(g.power01, 0, 1) * mw - 2.5, 642, 5, 28);
   }
-  text(ctx, "窑火 HEAT", mx, 700, 14, g.heat > 85 ? "#ff9a7a" : "#aebadd", "left", 800);
+  text(ctx, "HEAT", mx, 700, 14, g.heat > 85 ? "#ff9a7a" : "#aebadd", "left", 800);
   rr(ctx, mx + 86, 692, 180, 13, 6);
   ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.fill();
   rr(ctx, mx + 86, 692, 180 * clamp(g.heat / 100, 0, 1), 13, 6);
@@ -444,7 +444,7 @@ function drawBottom(ctx, g, buttons) {
   // Message and controls, bottom right.
   text(ctx, g.message, W - 40, 640, 22, "#ffffff", "right", 900);
   text(ctx, g.sub, W - 40, 670, 16, "#c8d4f2", "right", 600);
-  text(ctx, "瞄准鼠标 · 按住蓄力松开掷壶 · 滑行按住空格刷冰 · M 静音", W - 40, 698, 14, "#8fa0cc", "right", 600);
+  text(ctx, "Aim · hold to charge · Space sweeps · M mute", W - 40, 698, 14, "#8fa0cc", "right", 600);
 }
 
 function drawModeCard(ctx, buttons, x, y, w, h, title, sub, action, primary, icon) {

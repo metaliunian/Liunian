@@ -27,10 +27,10 @@ export const TEAMS = [
 // Ice changes every end: friction and curl move together, so the same
 // weight never quite repeats and the skip has to re-read the sheet.
 export const ICE_CONDITIONS = [
-  { name: "霜面 FROST", friction: 1.12, curl: 0.85, note: "冰面发涩，多给一点力量" },
-  { name: "窑光 KEEN", friction: 0.92, curl: 1.0, note: "冰面顺滑，Draw 轻一点" },
-  { name: "回弯 SWINGY", friction: 1.0, curl: 1.45, note: "弯曲很大，瞄准要留出弧线" },
-  { name: "釉面 GLAZED", friction: 0.84, curl: 1.18, note: "釉光如镜，刷冰要克制" },
+  { name: "FROST 霜面", friction: 1.12, curl: 0.85, note: "冰面发涩，多给一点力量" },
+  { name: "KEEN 窑光", friction: 0.92, curl: 1.0, note: "冰面顺滑，Draw 轻一点" },
+  { name: "SWINGY 回弯", friction: 1.0, curl: 1.45, note: "弯曲很大，瞄准要留出弧线" },
+  { name: "GLAZED 釉面", friction: 0.84, curl: 1.18, note: "釉光如镜，刷冰要克制" },
 ];
 
 // Called shots: the skip names the shot before delivery, the game marks
